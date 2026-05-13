@@ -4,8 +4,6 @@ import scipy.io as sio
 import numpy as np
 from sklearn.preprocessing import normalize, MinMaxScaler, StandardScaler
 
-
-#DATASET_DIR = "/home/zuogaohui_gq/111data"
 DATASET_DIR = "./datasets"
 
 def load_data(data_name):
@@ -15,7 +13,6 @@ def load_data(data_name):
         'Caltech-5V': ['X1', 'X2', 'X3', 'X4', 'X5']
     }
 
-    # --- 统一标签处理 ---
     def load_labels(dataname):
         label_path = f"{DATASET_DIR}/{dataname}.mat"
         mat = sio.loadmat(label_path)
@@ -28,7 +25,6 @@ def load_data(data_name):
         labels = labels.flatten()
         return labels - 1 if labels.min() == 1 else labels
 
-    # --- 特殊数据集 ---
     if data_name in special_datasets:
         mat = sio.loadmat(path)
         X = []
@@ -41,7 +37,6 @@ def load_data(data_name):
         print(f"Loaded {len(X)} views from '{data_name}', each with shape: {[x.shape for x in X]}")
         return X, labels
 
-    # --- 通用数据集 ---
     else:
         X, _ = load_matdata(data_name)
         labels = load_labels(data_name)
@@ -62,18 +57,6 @@ def load_matdata(data_name):
 
     print(f"Loaded {len(X_list)} views from '{data_name}', each with shape: {[x.shape for x in X_list]}")
     return X_list, None
-
-
-
-def add_gaussian_noise(X, noise_std):
-    #对多视图数据 X 加高斯噪声
-
-    X_noisy = []
-    for x in X:
-        noise = np.random.normal(loc=0.0, scale=noise_std, size=x.shape).astype(x.dtype)
-        x_noisy = x + noise
-        X_noisy.append(x_noisy)
-    return X_noisy
 
 def get_mask(V, N, inCP):
     """
@@ -121,14 +104,3 @@ def get_mask(V, N, inCP):
                 splitInd[indCell[i][counter[i]], i] = 0
                 counter[i] += 1
     return splitInd
-
-
-
-if __name__ == '__main__':
-
-    # try:
-    #     with h5py.File('./datasets/handwritten-5view_v73.mat', 'r') as f:
-    #         print("这是 v7.3，可以用 h5py 读")
-    # except OSError:
-    #     print("这不是 v7.3，不能直接用 h5py")
-    get_mask(5,2000,0.5)

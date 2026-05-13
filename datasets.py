@@ -28,12 +28,7 @@ def knn_aggregate(latent, k=5, ref_latent=None):
 
 
 def get_data(latents, mask, view=0):
-    """
-    多视图数据加载器 + 邻居聚合条件（安全版）
-    - latents: list，每个元素 [N, D_v]
-    - mask: numpy/tensor [N, V]，1=有，0=缺失
-    - view: 目标视图索引
-    """
+
     mask = torch.tensor(mask).int()
     num_views = mask.shape[1]
 
@@ -50,8 +45,6 @@ def get_data(latents, mask, view=0):
     x_train = x_all[ind_train]
     x_test = x_all[ind_test]
 
-
-    # 构造训练条件向量
     c_train_list = []
     for i in range(num_views):
         if i != view:
@@ -66,7 +59,6 @@ def get_data(latents, mask, view=0):
             c_train_list.append(agg_train)
     c_train = torch.cat(c_train_list, dim=-1) if c_train_list else None
 
-    # 构造测试条件向量
     c_test_list = []
     for i in range(num_views):
         if i != view:

@@ -18,37 +18,28 @@ def run_pretrain(args):
     print("\n🚀 Running Pretrain...")
     device = f'cuda:{args.device}' if torch.cuda.is_available() else 'cpu'
 
-    # 读取原始数据
     X_list, labels= load_data(args.dataname)
     num_views = len(X_list)
     view_dims = [x.shape[1] for x in X_list]
     num_samples = X_list[0].shape[0]
 
-    # 创建缺失 mask（0/1 矩阵，每个视图对应一个 mask）
     mask = get_mask(num_views, num_samples, args.missing_rate)
     mask_list = [torch.tensor(mask[:, v], dtype=torch.float32) for v in range(num_views)]
 
-    # 转换数据为 tensor
     X_list = [torch.tensor(x, dtype=torch.float32) for x in X_list]
 
-    # 创建 mask-aware AE
     model = AutoEncoders(num_views, view_dims, args.latent_dim).to(device)
     criterion = nn.MSELoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
-
-    # 将数据搬到 device
     X_list = [x.to(device) for x in X_list]
     mask_list = [m.to(device) for m in mask_list]
 
-    # 训练 AE
     epochs = 200
-    para_recon = 1.0  # 可以根据需要调整
     for epoch in range(epochs):
         model.train()
         optimizer.zero_grad()
         xr_spec, z_spec, xs_spec = model(X_list, mask_list)
 
-        # 重构损失
         loss_spec_list = [criterion(xr_spec[v], xs_spec[v]) for v in range(num_views)]
         loss_spec = sum(loss_spec_list)
         loss_total = loss_spec
@@ -59,20 +50,14 @@ def run_pretrain(args):
         if (epoch + 1) % 20 == 0 or epoch == 0:
             print(f"Epoch {epoch+1}/{epochs}, Loss: {loss_total.item():.6f}")
 
-    # AE 训练完成后，生成每个视图的 latent
     model.eval()
     with torch.no_grad():
         _, z_spec, _ = model(X_list, mask_list)
 
-    # 返回 latent tensor（每个视图）+ mask + 视图数 + 维度
     fea_emb_tensor = [z.cpu() for z in z_spec]  # list of [N, Dz]
     return fea_emb_tensor, mask, num_views, labels
 
-# ========== 训练扩散模型 ==========
 def run_train_ddpm(args, fea_emb, mask, num_views):
-    """
-    为每个视图训练 DDPM，并返回训练好的模型列表。
-    """
     print("\n🎨 Training DDPM for each view...")
     device = f'cuda:{args.device}' if torch.cuda.is_available() else 'cpu'
 
@@ -92,7 +77,6 @@ def run_train_ddpm(args, fea_emb, mask, num_views):
 
         ddpm = DDPM(
             nn_model=UNet(in_channels=1,n_feat=n_feat,feature_dim=configs['dim_c'],arch=configs['arch']),
-            #nn_model=DiT(input_dim=128, hidden_size=128, depth=4, num_heads=8),
             betas=betas,
             n_T=n_T,
             device=device,
@@ -122,7 +106,6 @@ def run_train_ddpm(args, fea_emb, mask, num_views):
 
     return ddpm_models
 
-# ========== 测试 & 恢复 latent ==========
 def run_test_and_recover(args, fea_emb, mask, num_views, ddpm_models):
     print("\n🔍 Testing & Recovering latents...")
     device = f'cuda:{args.device}' if torch.cuda.is_available() else 'cpu'
@@ -134,7 +117,6 @@ def run_test_and_recover(args, fea_emb, mask, num_views, ddpm_models):
         ddpm = ddpm_models[view]
         ddpm.eval()
 
-        # 获取 configs（仍然要调用 get_data）
         _, test_dataloader, configs = get_data(fea_emb, mask, view)
 
         latent_v = torch.tensor(fea_emb[view], dtype=torch.float32, device=device)
@@ -159,21 +141,13 @@ def run_test_and_recover(args, fea_emb, mask, num_views, ddpm_models):
 
     return all_latents
 
-
-# ========== 聚类评估 ==========
 def run_evaluate(args, all_latents, labels):
-    """
-    使用 evaluation.py 中的 clustering() 完成聚类并返回 ACC / NMI / PUR
-    """
+
     print("\nRunning Evaluation...")
     dataname = args.dataname
     true_labels = labels
 
-    # 2. 把所有视图的 latent 拼在一起（evaluation2 中的 x_final_concat）
     fused_latent = np.concatenate([z.numpy() for z in all_latents], axis=1)   # [N, sum(Dz)]
-
-    # 3. 调用 evaluation2.clustering() 得到指标
-    #    clustering() 会内部做 KMeans + Hungarian 匹配 + 计算 ACC/NMI/PUR/...
     ret = clustering([fused_latent], true_labels)   # x_list 必须是 list
 
     # 4. 取出我们关心的三个指标
@@ -200,13 +174,7 @@ def run_evaluate(args, all_latents, labels):
     return {"ACC": acc, "NMI": nmi, "PUR": pur}
 
 def run_multiple(args, num_runs=3, save_log=True):
-    """
-    多次运行主流程，并计算均值 ± 标准差，可选择保存到日志文件。
-    ----------
-    args: argparse.Namespace，主程序参数
-    num_runs: int，运行次数（默认 3 次）
-    save_log: bool，是否保存到 log 文件
-    """
+
     all_results = {"ACC": [], "NMI": [], "PUR": []}
 
     # 日志路径

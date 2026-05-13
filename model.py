@@ -140,11 +140,6 @@ class UNet(nn.Module):
         return out
 
 def ddpm_schedules(beta1, beta2, n_T):
-    '''
-    主要功能是为去噪扩散概率模型（DDPM）的采样和训练过程预先计算一系列重要的调度参数。
-    beta1 和 beta2 是噪声调度的起始和结束噪声率
-    n_T 是扩散过程的总时间步数
-    '''
     assert beta1 < beta2 < 1.0, "beta1 and beta2 must be in (0, 1)"
 
     beta_t = (beta2 - beta1) * torch.arange(0, n_T + 1, dtype=torch.float32) / n_T + beta1
@@ -175,7 +170,6 @@ class DDPM(nn.Module):
         super().__init__()
         self.nn_model = nn_model.to(device)
 
-        # 计算得到的预计算参数注册为 DDPM 模型的缓冲区
         # e.g. can access self.sqrtab later
         for k, v in ddpm_schedules(betas[0], betas[1], n_T).items():
             self.register_buffer(k, v)
@@ -186,18 +180,14 @@ class DDPM(nn.Module):
         self.loss_mse = nn.MSELoss(reduction='mean')
 
     def forward(self, x, c):
-        """
-        主要作用是在训练过程中计算损失值。
-        具体而言，它会随机采样时间步和噪声，将噪声添加到原始输入数据上，模拟前向扩散过程，
-        然后让神经网络模型预测添加的噪声，最后计算预测噪声和实际添加噪声之间的均方误差（MSE）损失
-        """
+
         # 随机采样时间步和噪声
         _ts = torch.randint(1, self.n_T + 1, (x.shape[0],)).to(x.device)  # t ~ Uniform(0, n_T)
         noise = torch.randn_like(x)  # eps ~ N(0, 1)
         # 模拟前向扩散过程
         xt = self.sqrtab[_ts, None, None] * x + self.sqrtmab[_ts, None, None] * noise
 
-        # dropout context with some probability  以一定的概率丢弃上下文,增强模型鲁棒性
+        # dropout context with some probability
         # 0 represent temp_value
         context_mask = torch.bernoulli(torch.ones(x.shape[0]) - self.drop_prob).to(x.device)
         context_mask = context_mask.reshape(-1, 1, 1)
@@ -209,7 +199,6 @@ class DDPM(nn.Module):
 
 
     def ddpm_sample(self, c, n_sample, size, device, guide_w):
-        # 作用是使用去噪扩散概率模型（DDPM）从随机噪声中生成样本
         batch = c.shape[0]
         c = c.to(device).repeat(n_sample, 1, 1, )
         xt = torch.randn(batch * n_sample, *size).to(device)  # x_T ~ N(0, 1), sample initial noise
