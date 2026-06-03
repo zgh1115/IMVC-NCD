@@ -115,18 +115,18 @@ Important fixed settings in the current implementation:
 
 ## Authors
 
-- Qian Guo<sup>*1</sup> - Equal contribution
-- Gaohui Zuo<sup>*1</sup> - Equal contribution
-- Bingbing Jiang<sup>2</sup>
-- Guangrui Fan<sup>3</sup>
-- Zhihua Cui<sup>1</sup>
+- Qian Guo<sup>1,2</sup>
+- Gaohui Zuo<sup>1</sup>
+- Bingbing Jiang<sup>3</sup>
+- Guangrui Fan<sup>1</sup>
+- Zhihua Cui<sup>1,2</sup>
 - Xinyan Liang<sup>4</sup> - Corresponding author
-- Jianjian Ding<sup>3</sup>
+- Jianjian Ding<sup>1</sup>
 
-<sup>1</sup>School of Computer Science and Technology, Shanxi Key Laboratory of Big Data Analysis and Parallel Computing, Taiyuan University of Science and Technology, Taiyuan, China  
-<sup>2</sup>School of Information Science and Engineering, Hangzhou Normal University, Hangzhou, China  
-<sup>3</sup>School of Computer Science and Technology, Taiyuan University of Science and Technology, Taiyuan, China  
-<sup>4</sup>Institute of Big Data Science and Industry, Key Laboratory of Evolutionary Science Intelligence of Shanxi Province, Shanxi University, Taiyuan, China
+<sup>1</sup>School of Computer Science and Technology, Taiyuan University of Science and Technology, Taiyuan, Shanxi Province, China  
+<sup>2</sup>Shanxi Key Laboratory of Big Data Analysis and Parallel Computing, Taiyuan University of Science and Technology, Taiyuan, Shanxi Province, China  
+<sup>3</sup>School of Information Science and Engineering, Hangzhou Normal University, Hangzhou, China  
+<sup>4</sup>Institute of Big Data Science and Industry, Key Laboratory of Evolutionary Science Intelligence of Shanxi Province, Shanxi University, Taiyuan, China  
 
-Correspondence to: Xinyan Liang <<liangxinyan48@163.com>>
+Correspondence to: Xinyan Liang <liangxinyan48@163.com>
 
