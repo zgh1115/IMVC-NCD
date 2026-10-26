@@ -128,5 +128,7 @@ Important fixed settings in the current implementation:
 <sup>3</sup>School of Information Science and Engineering, Hangzhou Normal University, Hangzhou, China  
 <sup>4</sup>Institute of Big Data Science and Industry, Key Laboratory of Evolutionary Science Intelligence of Shanxi Province, Shanxi University, Taiyuan, China  
 
-Correspondence to: Xinyan Liang <liangxinyan48@163.com>
+## Contact
+
+If you have any detailed questions or suggestions, you can email us: zuogaohui@163.com
 
